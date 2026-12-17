@@ -1,0 +1,13 @@
+# Never copy secrets, local venv, or large local data into the Docker image
+.env
+.venv/
+venv/
+data/
+notebooks/
+tests/
+docs/
+.git/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store

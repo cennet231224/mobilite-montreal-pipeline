@@ -1,0 +1,14 @@
+# Secrets & local environments (NEVER commit .env)
+.env
+.venv/
+venv/
+
+# Local data & outputs
+data/
+
+# Python / Jupyter / pytest caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
