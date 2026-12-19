@@ -104,4 +104,4 @@ Deployment steps follow [`docs/deploy_guide.md`](docs/deploy_guide.md). *(Compar
 | Member | Student ID | Role / Contribution |
 |---|---|---|
 | Cennet Yelbay | 2081836 | Solo — Cloud setup (Atlas, Neon), real-data fixes & memory streaming, testing, notebook walkthrough,
-**AI assistance:** An AI coding assistant was used for debugging environment/driver issues (`certifi` TLS for Atlas, `psycopg3` type alignment, low-memory chunking for 30.6M rows) and drafting documentation. 
+**AI assistance:** An AI coding assistant was used for debugging environment/driver issues (`certifi` TLS for Atlas, `psycopg3` type alignment, low-memory chunking for 30.6M rows) and drafting documentation . 

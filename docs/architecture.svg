@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 560" font-family="Inter,system-ui,sans-serif">
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5d6270"/></marker>
+    <marker id="ar-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b03a2e"/></marker>
+  </defs>
+  <rect width="1360" height="560" fill="#f6f4ee"/>
+  <text x="24" y="34" font-size="20" font-weight="700" fill="#1d1f24">Mobilité Montréal data platform — Sprint 2 architecture (bronze → silver → gold)</text>
+
+  <!-- sources -->
+  <text x="24" y="78" font-size="12" font-weight="700" fill="#5d6270">SOURCES</text>
+  <rect x="24" y="90" width="190" height="64" rx="10" fill="#fff" stroke="#0f5e8f" stroke-width="2"/>
+  <text x="119" y="115" text-anchor="middle" font-size="13" font-weight="600">BIXI open data</text>
+  <text x="119" y="134" text-anchor="middle" font-size="11" fill="#5d6270">zip/CSV per season · 3 schema eras</text>
+
+  <rect x="24" y="170" width="190" height="64" rx="10" fill="#fff" stroke="#0f5e8f" stroke-width="2"/>
+  <text x="119" y="195" text-anchor="middle" font-size="13" font-weight="600">Open-Meteo archive API</text>
+  <text x="119" y="214" text-anchor="middle" font-size="11" fill="#5d6270">hourly JSON · Montréal</text>
+
+  <!-- bronze -->
+  <text x="256" y="78" font-size="12" font-weight="700" fill="#b5651d">BRONZE — raw, immutable</text>
+  <rect x="256" y="90" width="220" height="64" rx="10" fill="#fff7ec" stroke="#b5651d" stroke-width="2"/>
+  <text x="366" y="115" text-anchor="middle" font-size="13" font-weight="600">Object storage</text>
+  <text x="366" y="134" text-anchor="middle" font-size="11" fill="#5d6270">data/bronze or gs://bucket/bronze</text>
+
+  <rect x="256" y="170" width="220" height="100" rx="10" fill="#fff7ec" stroke="#b5651d" stroke-width="2"/>
+  <text x="366" y="195" text-anchor="middle" font-size="13" font-weight="600">MongoDB Atlas</text>
+  <text x="366" y="214" text-anchor="middle" font-size="11" fill="#5d6270">file_manifest (sha256, era, columns)</text>
+  <text x="366" y="230" text-anchor="middle" font-size="11" fill="#5d6270">weather_raw (API JSON as received)</text>
+  <text x="366" y="246" text-anchor="middle" font-size="11" fill="#5d6270">pipeline_runs · dq_results · drift_reports</text>
+
+  <!-- silver -->
+  <text x="518" y="78" font-size="12" font-weight="700" fill="#0f5e8f">SILVER — uniform, validated</text>
+  <rect x="518" y="90" width="230" height="180" rx="10" fill="#e8f1f7" stroke="#0f5e8f" stroke-width="2"/>
+  <text x="633" y="115" text-anchor="middle" font-size="13" font-weight="600">Parquet · season=/month=</text>
+  <text x="633" y="140" text-anchor="middle" font-size="11" fill="#5d6270">schema registry: era_a / era_b / era_c</text>
+  <text x="633" y="158" text-anchor="middle" font-size="11" fill="#5d6270">→ uniform ride schema (tz-aware, ride_id)</text>
+  <text x="633" y="182" text-anchor="middle" font-size="11" fill="#5d6270">cleaning rules, each counted</text>
+  <text x="633" y="200" text-anchor="middle" font-size="11" fill="#5d6270">pandera gates → fail the run</text>
+  <text x="633" y="224" text-anchor="middle" font-size="11" fill="#5d6270">weather hourly, gaps as NaN, DST handled</text>
+  <text x="633" y="248" text-anchor="middle" font-size="11" fill="#b03a2e" font-weight="600">unknown header ⇒ SchemaDriftError ⇒ stop</text>
+
+  <!-- gold -->
+  <text x="790" y="78" font-size="12" font-weight="700" fill="#2a7f62">GOLD — PostgreSQL marts</text>
+  <rect x="790" y="90" width="320" height="180" rx="10" fill="#e6f4ec" stroke="#2a7f62" stroke-width="2"/>
+  <text x="950" y="114" text-anchor="middle" font-size="13" font-weight="600">Neon PostgreSQL</text>
+  <text x="950" y="138" text-anchor="middle" font-size="11" fill="#5d6270">gold.daily_rides · gold.hourly_profile</text>
+  <text x="950" y="155" text-anchor="middle" font-size="11" fill="#5d6270">gold.station_day · gold.weather_daily</text>
+  <text x="950" y="172" text-anchor="middle" font-size="11" fill="#5d6270">gold.weather_hourly (exploded from MongoDB)</text>
+  <text x="950" y="194" text-anchor="middle" font-size="11" fill="#5d6270">ops.schema_registry · ops.dq_results</text>
+  <text x="950" y="211" text-anchor="middle" font-size="11" fill="#5d6270">ops.pipeline_runs · ops.drift_report (PSI/KS)</text>
+  <text x="950" y="236" text-anchor="middle" font-size="11" fill="#2a7f62" font-weight="600">delete-insert by season/month = idempotent</text>
+  <text x="950" y="255" text-anchor="middle" font-size="11" fill="#5d6270">source_doc_id + loaded_at provenance</text>
+
+  <!-- consumers -->
+  <text x="1152" y="78" font-size="12" font-weight="700" fill="#5d6270">CONSUMERS</text>
+  <rect x="1152" y="90" width="184" height="180" rx="10" fill="#fff" stroke="#2a7f62" stroke-width="2"/>
+  <text x="1244" y="122" text-anchor="middle" font-size="13" font-weight="600">Downstream users</text>
+  <text x="1244" y="152" text-anchor="middle" font-size="11" fill="#5d6270">Analysts &amp; SQL queries</text>
+  <text x="1244" y="176" text-anchor="middle" font-size="11" fill="#5d6270">BI dashboards</text>
+  <text x="1244" y="200" text-anchor="middle" font-size="11" fill="#5d6270">Sprint 3 ML features</text>
+  <text x="1244" y="224" text-anchor="middle" font-size="11" fill="#5d6270">City mobility director</text>
+  <text x="1244" y="248" text-anchor="middle" font-size="11" fill="#2a7f62">single source of truth</text>
+
+  <!-- flow arrows -->
+  <line x1="214" y1="122" x2="254" y2="122" stroke="#5d6270" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="214" y1="202" x2="254" y2="202" stroke="#5d6270" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="476" y1="122" x2="516" y2="140" stroke="#5d6270" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="476" y1="210" x2="516" y2="200" stroke="#5d6270" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="748" y1="180" x2="788" y2="180" stroke="#5d6270" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="1110" y1="180" x2="1150" y2="180" stroke="#5d6270" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- orchestration -->
+  <rect x="256" y="330" width="1080" height="90" rx="10" fill="#fff" stroke="#7a3e9d" stroke-width="2"/>
+  <text x="276" y="355" font-size="13" font-weight="600" fill="#7a3e9d">ORCHESTRATION — python -m src.run_pipeline --season YYYY --month MM   (exit 0 ok · exit 1 stopped)</text>
+  <text x="276" y="380" font-size="11" fill="#5d6270">Path A · no Docker (planned GCP target): Compute Engine VM, venv, cron — secrets in .env on the VM (chmod 600)</text>
+  <text x="276" y="400" font-size="11" fill="#5d6270">Path B · Docker (planned GCP target): Cloud Run Job (Dockerfile) triggered by Cloud Scheduler — secrets in Secret Manager, alert on exit 1</text>
+
+  <line x1="710" y1="330" x2="710" y2="276" stroke="#7a3e9d" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+  <line x1="570" y1="270" x2="570" y2="324" stroke="#b03a2e" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#ar-red)"/>
+  <text x="562" y="302" text-anchor="end" font-size="10" font-weight="600" fill="#b03a2e">gate / schema fail → exit 1 → alert</text>
+
+  <!-- monitoring -->
+  <rect x="256" y="440" width="1080" height="90" rx="10" fill="#fff" stroke="#5d6270" stroke-width="1.5"/>
+  <text x="276" y="465" font-size="13" font-weight="600">WHAT GETS WATCHED</text>
+  <text x="276" y="488" font-size="11" fill="#5d6270">schema drift (new header) · quality gates (ranges, nulls, duplicates, array lengths) · KPI continuity (member_share lost in 2022)</text>
+  <text x="276" y="508" font-size="11" fill="#5d6270">distribution drift between seasons (PSI/KS on duration, hour, station mix, weekday) · daily volume level · run logs in MongoDB &amp; ops.pipeline_runs</text>
+</svg>
